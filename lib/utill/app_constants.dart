@@ -4,7 +4,7 @@ import '../features/shop/domain/models/guideline_model.dart';
 
 class AppConstants {
   static const String appName = 'StuWrite'; ///Flutter SDK 3.41.1
-  static const String appVersion = '1.0.1';
+  static const String appVersion = '1.0.2';
   static const String companyName = 'StuWrite';
   static const bool demo = false;
   static const int imageQuality = 100;
