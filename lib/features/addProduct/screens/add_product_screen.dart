@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:math';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
@@ -135,6 +136,7 @@ class AddProductScreenState extends State<AddProductScreen> with TickerProviderS
     if(widget.product != null) {
       unitValue = widget.product!.unit;
       Provider.of<AddProductController>(context,listen: false).productCode.text = widget.product!.code ?? '123456';
+      Provider.of<AddProductController>(context,listen: false).hsnCode.text = widget.product!.hsnCode ?? '';
       Provider.of<AddProductController>(context,listen: false).getEditProduct(context, widget.product!.id);
       Provider.of<AddProductImageController>(context,listen: false).getProductImage(widget.product!.id.toString(), isUpdate: false);
       Provider.of<AddProductController>(context,listen: false).setValueForUnit(widget.product!.unit.toString()) ;
@@ -148,6 +150,7 @@ class AddProductScreenState extends State<AddProductScreen> with TickerProviderS
       addProductController.youtubeLinkController.text = widget.product?.videoUrl ?? '';
     }else{
       Provider.of<AddProductController>(context,listen: false).productCode.text = _generateSKU();
+      Provider.of<AddProductController>(context,listen: false).hsnCode.clear();
       Provider.of<AddProductController>(context,listen: false).setValueForUnit('select_unit') ;
       Provider.of<VariationController>(context, listen: false).setCurrentStock('1');
       Provider.of<AddProductController>(context,listen: false).getTitleAndDescriptionList(Provider.of<SplashController>(context,listen: false).configModel!.languageList!, null);
@@ -601,6 +604,25 @@ class AddProductScreenState extends State<AddProductScreen> with TickerProviderS
                                           textInputType: TextInputType.text,
                                           isAmount: false,
                                           hintText: getTranslated('product_code_sku', context)!,
+                                        ),
+                                      ]),
+                                    ),
+                                    const SizedBox(height: Dimensions.paddingSizeDefault),
+
+                                    Container(padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeMedium, 0, Dimensions.paddingSizeMedium, 0),
+                                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                        Text(getTranslated('hsn_code', context)!, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault)),
+                                        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+                                        CustomTextFieldWidget(
+                                          formProduct: true,
+                                          border: true,
+                                          borderColor: Theme.of(context).primaryColor.withValues(alpha: .25),
+                                          controller: resProvider.hsnCode,
+                                          textInputAction: TextInputAction.next,
+                                          textInputType: TextInputType.number,
+                                          isAmount: false,
+                                          inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(8)],
+                                          hintText: 'e.g. 4820',
                                         ),
                                       ]),
                                     ),

@@ -110,9 +110,13 @@ class CategoryController extends ChangeNotifier {
 
   Future<void> getSubCategoryList(BuildContext context, int? selectedIndex, bool notify, Product? product) async {
     _subCategoryIndex = 0;
-    if(categoryIndex != 0) {
-      _subCategoryList = [];
-      _subCategoryList!.addAll(_categoryList![categoryIndex!-1].subCategories!);
+    _subCategoryList = [];
+    if(notify) {
+      // category changed: drop any stale sub-sub category selection/list
+      _subSubCategoryList = [];
+    }
+    if(categoryIndex != null && categoryIndex! > 0 && _categoryList != null && categoryIndex! <= _categoryList!.length) {
+      _subCategoryList!.addAll(_categoryList![categoryIndex!-1].subCategories ?? []);
     }
     if(notify){
       _subCategoryIds = [];
@@ -130,9 +134,9 @@ class CategoryController extends ChangeNotifier {
 
   Future<void> getSubSubCategoryList(int? selectedIndex, bool notify) async {
     _subSubCategoryIndex = 0;
-    if(_subCategoryIndex != 0) {
-      _subSubCategoryList = [];
-      _subSubCategoryList!.addAll(subCategoryList![_subCategoryIndex!-1].subSubCategories!);
+    _subSubCategoryList = [];
+    if(_subCategoryIndex != null && _subCategoryIndex! > 0 && _subCategoryList != null && _subCategoryIndex! <= _subCategoryList!.length) {
+      _subSubCategoryList!.addAll(_subCategoryList![_subCategoryIndex!-1].subSubCategories ?? []);
     }
     if(notify){
       _subSubCategoryIds = [];

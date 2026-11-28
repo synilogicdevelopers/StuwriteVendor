@@ -78,6 +78,9 @@ class AddProductController extends ChangeNotifier {
   List<TextEditingController> get descriptionControllerList=> _descriptionControllerList;
   final TextEditingController _productCode = TextEditingController();
   TextEditingController get productCode => _productCode;
+
+  final TextEditingController _hsnCode = TextEditingController();
+  TextEditingController get hsnCode => _hsnCode;
   List<FocusNode>? _titleNode;
   List<FocusNode>? _descriptionNode;
   List<FocusNode>? get titleNode => _titleNode;
@@ -324,6 +327,7 @@ class AddProductController extends ChangeNotifier {
     await addProductImageController.onDeleteColorImages(product);
 
      _productCode.clear();
+     _hsnCode.clear();
       Navigator.pushAndRemoveUntil(Get.context!, MaterialPageRoute(builder: (_) => const DashboardScreen()), (route) => false);
       showCustomSnackBarWidget(isAdd ? getTranslated('product_added_successfully', Get.context!): getTranslated('product_updated_successfully', Get.context!),Get.context!, isError: false);
        titleControllerList.clear();
@@ -576,6 +580,13 @@ class AddProductController extends ChangeNotifier {
     }
     if (productCode.text.length < 6 || productCode.text == '000000') {
       showCustomSnackBarWidget(getTranslated('product_code_minimum_6_digit', context), context, sanckBarType: SnackBarType.warning);
+      return false;
+    }
+
+    // 5b. HSN code is optional, but when given it must be 4 to 8 digits
+    final hsn = hsnCode.text.trim();
+    if (hsn.isNotEmpty && !RegExp(r'^[0-9]{4,8}$').hasMatch(hsn)) {
+      showCustomSnackBarWidget(getTranslated('hsn_code_must_be_4_to_8_digits', context), context, sanckBarType: SnackBarType.warning);
       return false;
     }
 

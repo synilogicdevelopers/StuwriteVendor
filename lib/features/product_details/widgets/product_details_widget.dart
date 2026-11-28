@@ -1173,104 +1173,91 @@ class ExpandableHtmlText extends StatefulWidget {
 
 class _ExpandableHtmlTextState extends State<ExpandableHtmlText> {
   bool _expanded = false;
-  bool _isLongText = false;
 
-  String get plainText => widget.htmlData.replaceAll(RegExp(r"<[^>]*>"), "").trim();
+  // Readable text (keeps line breaks / bullets); used for BOTH measuring and display.
+  String get plainText => htmlToReadableText(widget.htmlData).trim();
 
-  @override
-  void didUpdateWidget(covariant ExpandableHtmlText oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.htmlData != widget.htmlData) {
-      _measureText();
-    }
-  }
+  TextStyle get _textStyle => robotoRegular.copyWith(
+    fontSize: Dimensions.fontSizeSmall,
+    color: Theme.of(context).textTheme.bodyLarge?.color,
+  );
 
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _measureText());
-  }
-
-  void _measureText() {
-    final span = TextSpan(
-      text: plainText,
-      style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall),
-    );
-
+  /// True when the collapsed (3 line) text would be cut, measured with the real
+  /// available width so the "See more" button is always shown when needed.
+  bool _exceedsCollapsed(double maxWidth) {
     final tp = TextPainter(
-      text: span,
+      text: TextSpan(text: plainText, style: _textStyle),
       maxLines: 3,
-      textDirection: TextDirection.ltr,
-    );
-
-    if (!mounted) return;
-
-    tp.layout(maxWidth: MediaQuery.of(context).size.width - 60);
-
-    if (mounted) {
-      setState(() => _isLongText = tp.didExceedMaxLines);
-    }
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout(maxWidth: maxWidth);
+    final exceeded = tp.didExceedMaxLines;
+    tp.dispose();
+    return exceeded;
   }
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey[Provider.of<ThemeController>(context).darkTheme ? 800 : 200]!,
-                spreadRadius: 1,
-                blurRadius: 5,
-                offset: const Offset(0, 2)
-              ),
-            ],
-          ),
-          child: _expanded ? Html(
-            data: widget.htmlData,
-            style: {
-              "body": Style(
-                fontSize: FontSize(Dimensions.fontSizeSmall),
-                color: Theme.of(context).textTheme.bodyLarge?.color,
-                margin: Margins.zero,
-                padding: HtmlPaddings.zero,
-              ),
-            },
-          ) : Text(
-            htmlToReadableText(plainText),
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-            style: robotoRegular.copyWith(
-              fontSize: Dimensions.fontSizeSmall,
-              color: Theme.of(context).textTheme.bodyLarge?.color,
+    return LayoutBuilder(builder: (context, constraints) {
+      // inner width = card width - horizontal padding of the container below
+      final innerWidth = constraints.maxWidth - (Dimensions.paddingSizeSmall * 2);
+      final isLongText = _exceedsCollapsed(innerWidth);
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+            decoration: BoxDecoration(
+              color: Theme.of(context).cardColor,
+              borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.grey[Provider.of<ThemeController>(context).darkTheme ? 800 : 200]!,
+                  spreadRadius: 1,
+                  blurRadius: 5,
+                  offset: const Offset(0, 2)
+                ),
+              ],
+            ),
+            child: (_expanded && isLongText) ? Html(
+              data: widget.htmlData,
+              style: {
+                "body": Style(
+                  fontSize: FontSize(Dimensions.fontSizeSmall),
+                  color: Theme.of(context).textTheme.bodyLarge?.color,
+                  margin: Margins.zero,
+                  padding: HtmlPaddings.zero,
+                ),
+              },
+            ) : Text(
+              plainText,
+              maxLines: isLongText ? 3 : null,
+              overflow: isLongText ? TextOverflow.ellipsis : TextOverflow.visible,
+              style: _textStyle,
             ),
           ),
-        ),
 
-        if (_isLongText)
-          Padding(
-            padding: const EdgeInsets.only(top: Dimensions.paddingSizeExtraSmall),
-            child: InkWell(
-              onTap: () => setState(() => _expanded = !_expanded),
-              child: Text(
-                _expanded
-                    ? (getTranslated('see_less', context) ?? "")
-                    : (getTranslated('see_more', context) ?? ""),
-                style: robotoBold.copyWith(
-                  color: Theme.of(context).primaryColor,
-                  fontSize: Dimensions.fontSizeSmall,
+          if (isLongText)
+            Padding(
+              padding: const EdgeInsets.only(top: Dimensions.paddingSizeExtraSmall),
+              child: InkWell(
+                onTap: () => setState(() => _expanded = !_expanded),
+                child: Text(
+                  _expanded
+                      ? (getTranslated('see_less', context) ?? 'See less')
+                      : (getTranslated('see_more', context) ?? 'See more'),
+                  style: robotoBold.copyWith(
+                    color: Theme.of(context).primaryColor,
+                    fontSize: Dimensions.fontSizeSmall,
+                  ),
                 ),
               ),
             ),
-          ),
-      ],
-    );
+        ],
+      );
+    });
   }
 
   String htmlToReadableText(String html) {

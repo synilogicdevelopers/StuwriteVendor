@@ -81,8 +81,13 @@ class AuthRepository implements AuthRepositoryInterface{
   Future<ApiResponse> updateToken() async {
     try {
       String? deviceToken = await _getDeviceToken();
-      FirebaseMessaging.instance.subscribeToTopic(AppConstants.topic);
-      FirebaseMessaging.instance.subscribeToTopic(AppConstants.maintenanceModeTopic);
+      try {
+        await FirebaseMessaging.instance.subscribeToTopic(AppConstants.topic);
+        await FirebaseMessaging.instance.subscribeToTopic(AppConstants.maintenanceModeTopic);
+      } catch (e) {
+        // a topic problem must never stop the device token from being registered
+        debugPrint('FCM topic subscribe failed: $e');
+      }
       Response response = await dioClient!.post(
         AppConstants.tokenUri,
         data: {"_method": "put", "cm_firebase_token": deviceToken},
@@ -202,6 +207,8 @@ class AuthRepository implements AuthRepositoryInterface{
       'confirm_password': registerModel.confirmPassword!,
       'shop_name': registerModel.shopName!,
       'shop_address': registerModel.shopAddress!,
+      if (registerModel.state != null && registerModel.state!.isNotEmpty) 'state': registerModel.state!,
+      if (registerModel.gstin != null && registerModel.gstin!.isNotEmpty) 'gstin': registerModel.gstin!,
       'tax_identification_number': registerModel.businessTin!,
       'tin_expire_date': registerModel.tinExpireDate ?? ''
     });

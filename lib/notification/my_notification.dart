@@ -234,6 +234,8 @@ class MyNotification {
 
 }
 
+// must be annotated: the background isolate calls this from native code (release/AOT builds fail without it)
+@pragma('vm:entry-point')
 Future<dynamic> myBackgroundMessageHandler(RemoteMessage message) async {
   if (kDebugMode) {
     debugPrint("onBackground: ${message.notification?.title}/${message.notification?.body}/${message.notification?.toMap()}");

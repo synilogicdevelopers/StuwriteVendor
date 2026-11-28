@@ -17,6 +17,7 @@ import 'package:stuwrite_vendor/features/splash/controllers/splash_controller.da
 import 'package:stuwrite_vendor/theme/controllers/theme_controller.dart';
 import 'package:stuwrite_vendor/utill/dimensions.dart';
 import 'package:stuwrite_vendor/utill/images.dart';
+import 'package:stuwrite_vendor/utill/indian_states.dart';
 import 'package:stuwrite_vendor/utill/styles.dart';
 import 'package:stuwrite_vendor/features/auth/widgets/code_picker_widget.dart';
 import 'package:stuwrite_vendor/features/more/screens/html_view_screen.dart';
@@ -533,7 +534,34 @@ class _InfoFieldVIewWidgetState extends State<InfoFieldVIewWidget> {
                                 textInputType: TextInputType.name,
                                 controller: authProvider.shopAddressController,
                                 textInputAction: TextInputAction.done,
-                              )
+                              ),
+                              const SizedBox(height: Dimensions.paddingSizeSmall),
+
+                              // State decides CGST+SGST (same state) vs IGST on invoices
+                              TitleWidget(title: getTranslated('shop_state', context)!),
+                              DropdownButtonFormField<String>(
+                                initialValue: authProvider.shopState,
+                                isExpanded: true,
+                                decoration: InputDecoration(
+                                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall)),
+                                ),
+                                hint: Text(getTranslated('select_state', context)!),
+                                items: indianStates.map((s) => DropdownMenuItem<String>(value: s, child: Text(s))).toList(),
+                                onChanged: (value) => authProvider.setShopState(value),
+                              ),
+                              const SizedBox(height: Dimensions.paddingSizeSmall),
+
+                              // optional GSTIN, shown on the vendor's invoices
+                              TitleWidget(title: getTranslated('gstin_optional', context)!, isRequired: false),
+                              CustomTextFieldWidget(
+                                border: true,
+                                hintText: getTranslated('gstin_hint', context),
+                                textInputType: TextInputType.text,
+                                capitalization: TextCapitalization.characters,
+                                controller: authProvider.gstinController,
+                                textInputAction: TextInputAction.done,
+                                maxSize: 15,
+                              ),
                             ],
                           )
                         ),

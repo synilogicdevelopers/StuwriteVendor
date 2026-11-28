@@ -61,6 +61,12 @@ class ShopRepository implements ShopRepositoryInterface{
       request.files.add(part);
     }
     Map<String, String> fields = {};
+    if (userInfoModel.state != null && userInfoModel.state!.isNotEmpty) {
+      fields['state'] = userInfoModel.state!;
+    }
+    if (userInfoModel.gstin != null) {
+      fields['gstin'] = userInfoModel.gstin!;
+    }
     fields.addAll(<String, String>{
       '_method': 'put', 'name': userInfoModel.name!, 'address': userInfoModel.address!, 'contact': userInfoModel.contact!,
       'minimum_order_amount' : minimumOrderAmount?? '0', 'free_delivery_status' : freeDeliveryStatus?? "false", 'free_delivery_over_amount': freeDeliveryOverAmount??'0',

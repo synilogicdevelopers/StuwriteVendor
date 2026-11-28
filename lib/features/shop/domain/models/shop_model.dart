@@ -4,6 +4,8 @@ class ShopModel {
   int? id;
   String? name;
   String? address;
+  String? state;
+  String? gstin;
   String? contact;
   String? image;
   ImageFullUrl? imageFullUrl;
@@ -36,6 +38,7 @@ class ShopModel {
       {this.id,
         this.name,
         this.address,
+        this.state,
         this.contact,
         this.image,
         this.imageFullUrl,
@@ -69,6 +72,8 @@ class ShopModel {
     id = json['id'];
     name = json['name'];
     address = json['address'];
+    state = json['state'];
+    gstin = json['gstin'];
     contact = json['contact'];
     image = json['image'];
     imageFullUrl = json['image_full_url'] != null

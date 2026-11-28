@@ -74,7 +74,14 @@ class AuthController with ChangeNotifier {
   TextEditingController confirmPasswordController = TextEditingController();
   TextEditingController shopNameController = TextEditingController();
   TextEditingController shopAddressController = TextEditingController();
+  String? _shopState;
+  String? get shopState => _shopState;
+  void setShopState(String? value) {
+    _shopState = value;
+    notifyListeners();
+  }
   TextEditingController tinNumberController = TextEditingController();
+  TextEditingController gstinController = TextEditingController();
 
   FocusNode firstNameNode = FocusNode();
   FocusNode lastNameNode = FocusNode();
@@ -295,6 +302,8 @@ class AuthController with ChangeNotifier {
       confirmPasswordController.clear();
       shopNameController.clear();
       shopAddressController.clear();
+      gstinController.clear();
+      _shopState = null;
       _sellerProfileImage = null;
       _shopLogo = null;
       _shopBanner = null;
@@ -327,6 +336,7 @@ class AuthController with ChangeNotifier {
     confirmPasswordController.clear();
     shopNameController.clear();
     shopAddressController.clear();
+      _shopState = null;
     _sellerProfileImage = null;
     _shopLogo = null;
     _shopBanner = null;

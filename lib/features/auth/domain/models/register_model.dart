@@ -9,6 +9,8 @@ class RegisterModel {
   String? shopAddress;
   String? businessTin;
   String? tinExpireDate;
-  RegisterModel({this.fName, this.lName, this.phone, this.email, this.password, this.confirmPassword, this.shopName, this.shopAddress, this.businessTin, this.tinExpireDate});
+  String? state;
+  String? gstin;
+  RegisterModel({this.state, this.gstin, this.fName, this.lName, this.phone, this.email, this.password, this.confirmPassword, this.shopName, this.shopAddress, this.businessTin, this.tinExpireDate});
 
 }

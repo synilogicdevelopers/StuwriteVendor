@@ -6,7 +6,9 @@ import 'package:stuwrite_vendor/utill/styles.dart';
 import 'package:stuwrite_vendor/features/auth/screens/auth_screen.dart';
 
 class RegisterSuccessfulWidget extends StatelessWidget {
-  const RegisterSuccessfulWidget({super.key});
+  /// true when the admin has auto-approval on: the vendor can log in straight away
+  final bool approved;
+  const RegisterSuccessfulWidget({super.key, this.approved = false});
 
   @override
   Widget build(BuildContext context) {
@@ -23,23 +25,31 @@ class RegisterSuccessfulWidget extends StatelessWidget {
               Padding( padding: const EdgeInsets.only(bottom : Dimensions.paddingSizeDefault),
                 child: SizedBox(width: 50,child: Image.asset(Images.successIcon)),
               ),
+              if(approved) ...[
+                Padding(padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Text(getTranslated('registration_approved_message', context)!, style: robotoMedium.copyWith(color: Colors.green[600]), textAlign: TextAlign.center)),
+                const SizedBox(height: 8),
+                Padding(padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Text(getTranslated('registration_approved_message2', context)!, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall), textAlign: TextAlign.center)),
+              ] else ...[
               Text(getTranslated('shop_register_message1', context)!,style: robotoRegular,),
-              Padding( padding: const EdgeInsets.all(8.0),
-                child: Row(mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Text(getTranslated('been_sent', context)!,style: robotoRegular),
-                    Padding( padding: const EdgeInsets.symmetric(horizontal: 2.0),
-                      child: Text(getTranslated('successfully', context)!,style: robotoMedium.copyWith(color: Colors.green[600])),
-                    ),
-                    Text(getTranslated('to_admin', context)!,style: robotoRegular),
-                  ],
+                Padding( padding: const EdgeInsets.all(8.0),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Text(getTranslated('been_sent', context)!,style: robotoRegular),
+                      Padding( padding: const EdgeInsets.symmetric(horizontal: 2.0),
+                        child: Text(getTranslated('successfully', context)!,style: robotoMedium.copyWith(color: Colors.green[600])),
+                      ),
+                      Text(getTranslated('to_admin', context)!,style: robotoRegular),
+                    ],
+                  ),
                 ),
-              ),
-              Padding(
-                padding:  const EdgeInsets.symmetric(horizontal : 20),
-                child: Text(getTranslated('shop_register_message2', context)!,style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall), textAlign: TextAlign.center,),
-              ),
+                Padding(
+                  padding:  const EdgeInsets.symmetric(horizontal : 20),
+                  child: Text(getTranslated('shop_register_message2', context)!,style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall), textAlign: TextAlign.center,),
+                ),
+              ],
             ]),
 
           Align(

@@ -149,6 +149,7 @@ class Product {
   String? slug;
   String? productType;
   String? code;
+  String? hsnCode;
   int? brandId;
   List<CategoryIds>? categoryIds;
   String? unit;
@@ -215,6 +216,7 @@ class Product {
         this.slug,
         this.productType,
         this.code,
+        this.hsnCode,
         this.brandId,
         this.categoryIds,
         this.unit,
@@ -314,6 +316,7 @@ class Product {
     slug = json['slug'];
     productType = json['product_type'];
     code = json['code'];
+    hsnCode = json['hsn_code']?.toString();
     brandId = json['brand_id'];
     if (json['category_ids'] != null && json['category_ids'] is !String) {
       categoryIds = [];
@@ -527,6 +530,7 @@ class Product {
     data['slug'] = slug;
     data['product_type'] = productType;
     data['code'] = code;
+    data['hsn_code'] = hsnCode;
     data['brand_id'] = brandId;
     if (categoryIds != null) {
       data['category_ids'] = categoryIds!.map((v) => v.toJson()).toList();

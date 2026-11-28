@@ -1,6 +1,8 @@
+import 'dart:convert';
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:stuwrite_vendor/utill/indian_states.dart';
 import 'package:provider/provider.dart';
 import 'package:stuwrite_vendor/common/basewidgets/custom_button_widget.dart';
 import 'package:stuwrite_vendor/features/auth/domain/models/register_model.dart';
@@ -193,6 +195,10 @@ class _RegistrationScreenState extends State<RegistrationScreen> with TickerProv
                             showCustomSnackBarWidget(getTranslated('shop_name_is_required', context), context,  sanckBarType: SnackBarType.warning);
                             }else if(authController.shopAddressController.text.trim().isEmpty){
                             showCustomSnackBarWidget(getTranslated('shop_address_is_required', context), context,  sanckBarType: SnackBarType.warning);
+                            }else if(authController.shopState == null || authController.shopState!.isEmpty){
+                            showCustomSnackBarWidget(getTranslated('state_is_required', context), context,  sanckBarType: SnackBarType.warning);
+                            }else if(gstinProblem(authController.gstinController.text, authController.shopState) != null){
+                            showCustomSnackBarWidget(getTranslated(gstinProblem(authController.gstinController.text, authController.shopState)!, context), context,  sanckBarType: SnackBarType.warning);
                             }else if(authController.shopLogo == null){
                             showCustomSnackBarWidget(getTranslated('shop_logo_is_required', context), context,  sanckBarType: SnackBarType.warning);
                             }else if(authController.shopBanner == null){
@@ -211,14 +217,19 @@ class _RegistrationScreenState extends State<RegistrationScreen> with TickerProv
                                 confirmPassword: authController.confirmPasswordController.text.trim(),
                                 shopName: authController.shopNameController.text.trim(),
                                 shopAddress: authController.shopAddressController.text.trim(),
+                                state: authController.shopState,
+                                gstin: cleanGstin(authController.gstinController.text),
                                 businessTin: authController.tinNumberController.text.trim(),
                                 tinExpireDate: Provider.of<ShopController>(Get.context!, listen: false).tinExpireDate?.toString(),
                               );
                               authController.registration(Get.context!, registerModel, Provider.of<ShopController>(Get.context!, listen: false).tinCertificateFile).then((value){
                                 if(value.response!.statusCode == 200){
+                                  dynamic body = value.response!.data;
+                                  try { if (body is String) { body = jsonDecode(body); } } catch (_) {}
+                                  final bool approved = body is Map && body['status'] == 'approved';
                                   showCupertinoModalPopup( context: Get.context!,
                                     barrierDismissible: false,
-                                    builder: (_) => const RegisterSuccessfulWidget());
+                                    builder: (_) => RegisterSuccessfulWidget(approved: approved));
                                 }
                               });
                             }

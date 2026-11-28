@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:stuwrite_vendor/helper/chat_text_helper.dart';
 import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -162,7 +163,7 @@ class _MessageText extends StatelessWidget {
                   : Theme.of(context).colorScheme.tertiaryContainer.withValues(alpha: 0.35),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              (message.message != null && message.message!.isNotEmpty) ? Text(message.message!,
+              (message.message != null && message.message!.isNotEmpty) ? Text(chatPlainText(message.message),
                   style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeDefault,
                       color: isMe ? Theme.of(context).textTheme.bodyLarge?.color: Theme.of(context).textTheme.bodyLarge?.color)
               ) : const SizedBox.shrink(),

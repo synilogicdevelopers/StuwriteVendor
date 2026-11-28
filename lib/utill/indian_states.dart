@@ -1,0 +1,70 @@
+/// Indian states / union territories (names match the backend's `IndianStates` list), used for the shop state
+/// which decides CGST+SGST (same state) versus IGST (other state) on invoices.
+const List<String> indianStates = [
+  'Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chandigarh',
+  'Chhattisgarh', 'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Goa', 'Gujarat', 'Haryana',
+  'Himachal Pradesh', 'Jammu and Kashmir', 'Jharkhand', 'Karnataka', 'Kerala', 'Ladakh', 'Lakshadweep',
+  'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Puducherry',
+  'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand',
+  'West Bengal',
+];
+
+/// GST state code of every state (same codes as the backend), used to check that a GSTIN belongs to the chosen state.
+const Map<String, String> indianStateCodes = {
+  'Jammu and Kashmir': '01',
+  'Himachal Pradesh': '02',
+  'Punjab': '03',
+  'Chandigarh': '04',
+  'Uttarakhand': '05',
+  'Haryana': '06',
+  'Delhi': '07',
+  'Rajasthan': '08',
+  'Uttar Pradesh': '09',
+  'Bihar': '10',
+  'Sikkim': '11',
+  'Arunachal Pradesh': '12',
+  'Nagaland': '13',
+  'Manipur': '14',
+  'Mizoram': '15',
+  'Tripura': '16',
+  'Meghalaya': '17',
+  'Assam': '18',
+  'West Bengal': '19',
+  'Jharkhand': '20',
+  'Odisha': '21',
+  'Chhattisgarh': '22',
+  'Madhya Pradesh': '23',
+  'Gujarat': '24',
+  'Dadra and Nagar Haveli and Daman and Diu': '26',
+  'Maharashtra': '27',
+  'Karnataka': '29',
+  'Goa': '30',
+  'Lakshadweep': '31',
+  'Kerala': '32',
+  'Tamil Nadu': '33',
+  'Puducherry': '34',
+  'Andaman and Nicobar Islands': '35',
+  'Telangana': '36',
+  'Andhra Pradesh': '37',
+  'Ladakh': '38',
+};
+
+final RegExp _gstinPattern = RegExp(r'^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$');
+
+String cleanGstin(String? value) => (value ?? '').replaceAll(RegExp(r'\s+'), '').toUpperCase();
+
+/// null when the GSTIN is fine (or empty - it is optional), otherwise the language key of the problem.
+String? gstinProblem(String? gstin, String? state) {
+  final String value = cleanGstin(gstin);
+  if(value.isEmpty) {
+    return null;
+  }
+  if(!_gstinPattern.hasMatch(value)) {
+    return 'enter_valid_gstin';
+  }
+  final String? stateCode = state == null ? null : indianStateCodes[state];
+  if(stateCode != null && !value.startsWith(stateCode)) {
+    return 'gstin_does_not_match_state';
+  }
+  return null;
+}

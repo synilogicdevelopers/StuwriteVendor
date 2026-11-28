@@ -74,23 +74,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   if(Firebase.apps.isEmpty) {
-    if(Platform.isAndroid) {
-      try{
-        await Firebase.initializeApp(
-          name: 'project_name_here',
-          options: const FirebaseOptions(
-            apiKey: "current_key here",
-            projectId: "project_id here",
-            messagingSenderId: "project_number here",
-            appId: "mobilesdk_app_id here"
-          )
-        );
-      } catch(_) {
-        await Firebase.initializeApp();
-      }
-    } else {
-      await Firebase.initializeApp();
-    }
+    // default app is configured from google-services.json / GoogleService-Info.plist (project stuwrite-751be)
+    await Firebase.initializeApp();
   }
 
   await FlutterDownloader.initialize(debug: true , ignoreSsl: true);

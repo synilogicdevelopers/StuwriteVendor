@@ -219,7 +219,8 @@ class AppConstants {
   static const String userPassword = 'user_password';
   static const String userNumber = 'user_number';
   static const String searchAddress = 'search_address';
-  static const String topic = 'stuwrite vendor';
+  // FCM topic names cannot contain spaces. Must match `push.vendor_topic` (FCM_VENDOR_TOPIC) on the backend.
+  static const String topic = 'stuwrite_vendor';
   static const String maintenanceModeTopic = 'maintenance_mode_start_vendor';
   static const String userEmail = 'user_email';
   static const String langKey = 'lang';

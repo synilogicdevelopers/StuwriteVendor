@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
+import 'package:stuwrite_vendor/utill/indian_states.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:stuwrite_vendor/common/basewidgets/custom_asset_image_widget.dart';
@@ -39,6 +40,9 @@ class ShopUpdateScreenState extends State<ShopUpdateScreen> {
   final TextEditingController _shopNameController = TextEditingController();
   final TextEditingController _contactNumberController = TextEditingController();
   final TextEditingController _addressController = TextEditingController();
+  String? _selectedState;
+  final TextEditingController _gstinController = TextEditingController();
+  bool _gstinLoaded = false;
 
 
 
@@ -68,6 +72,8 @@ class ShopUpdateScreenState extends State<ShopUpdateScreen> {
     if(Provider.of<ShopController>(context, listen: false).shopModel?.name == _shopNameController.text
         && Provider.of<ShopController>(context, listen: false).shopModel?.contact == _contactNumberController.text
         && Provider.of<ShopController>(context, listen: false).shopModel?.address == _addressController.text && file == null &&
+        (Provider.of<ShopController>(context, listen: false).shopModel?.state ?? '') == (_selectedState ?? '') &&
+        cleanGstin(Provider.of<ShopController>(context, listen: false).shopModel?.gstin) == cleanGstin(_gstinController.text) &&
     Provider.of<AuthController>(context, listen: false).shopBanner == null &&
         Provider.of<AuthController>(context, listen: false).secondaryBanner == null &&
         Provider.of<AuthController>(context, listen: false).offerBanner == null) {
@@ -78,6 +84,10 @@ class ShopUpdateScreenState extends State<ShopUpdateScreen> {
       showCustomSnackBarWidget(getTranslated('enter_contact_number', context), context, sanckBarType: SnackBarType.warning);
     }else if (address.isEmpty) {
       showCustomSnackBarWidget(getTranslated('enter_address', context), context, sanckBarType: SnackBarType.warning);
+    }else if (_selectedState == null || _selectedState!.isEmpty) {
+      showCustomSnackBarWidget(getTranslated('state_is_required', context), context, sanckBarType: SnackBarType.warning);
+    }else if (gstinProblem(_gstinController.text, _selectedState) != null) {
+      showCustomSnackBarWidget(getTranslated(gstinProblem(_gstinController.text, _selectedState)!, context), context, sanckBarType: SnackBarType.warning);
     }else {
       if(Provider.of<ShopController>(context, listen: false).shopModel?.setupGuideApp != null && Provider.of<ShopController>(context, listen: false).shopModel?.setupGuideApp?['shop_setup'] != 1) {
         Provider.of<ShopController>(context, listen: false).updateTutorialFlow('shop_setup');
@@ -87,6 +97,8 @@ class ShopUpdateScreenState extends State<ShopUpdateScreen> {
       updateShopModel.name = _shopNameController.text;
       updateShopModel.contact = _contactNumberController.text;
       updateShopModel.address = _addressController.text;
+      updateShopModel.state = _selectedState;
+      updateShopModel.gstin = cleanGstin(_gstinController.text);
       await Provider.of<ShopController>(context, listen: false).updateShopInfo(updateShopModel : updateShopModel, file : file);
     }
   }
@@ -118,6 +130,11 @@ class ShopUpdateScreenState extends State<ShopUpdateScreen> {
           _shopNameController.text = shop.shopModel?.name ?? '';
           _contactNumberController.text = shop.shopModel?.contact ?? '';
           _addressController.text = shop.shopModel?.address ?? '';
+          _selectedState ??= indianStates.contains(shop.shopModel?.state) ? shop.shopModel?.state : null;
+          if (!_gstinLoaded && shop.shopModel != null) {
+            _gstinController.text = shop.shopModel?.gstin ?? '';
+            _gstinLoaded = true;
+          }
 
           return Consumer<AuthController>(
             builder: (context, authProvider, _) {
@@ -290,6 +307,36 @@ class ShopUpdateScreenState extends State<ShopUpdateScreen> {
                             controller: _addressController,
                             hintText: getTranslated('address', context),
                             showIconDecorationColor: false,
+                          ),
+                          const SizedBox(height: Dimensions.paddingSizeDefault),
+
+                          // State decides CGST+SGST (same state) vs IGST (other state) on invoices
+                          StatefulBuilder(builder: (context, setStateDropdown) {
+                            return DropdownButtonFormField<String>(
+                              initialValue: _selectedState,
+                              isExpanded: true,
+                              decoration: InputDecoration(
+                                labelText: getTranslated('shop_state', context),
+                                border: OutlineInputBorder(borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall)),
+                              ),
+                              hint: Text(getTranslated('select_state', context)!),
+                              items: indianStates.map((s) => DropdownMenuItem<String>(value: s, child: Text(s))).toList(),
+                              onChanged: (value) => setStateDropdown(() => _selectedState = value),
+                            );
+                          }),
+                          const SizedBox(height: Dimensions.paddingSizeDefault),
+
+                          // GSTIN is printed on this vendor's invoices (optional)
+                          TextField(
+                            controller: _gstinController,
+                            maxLength: 15,
+                            textCapitalization: TextCapitalization.characters,
+                            decoration: InputDecoration(
+                              labelText: getTranslated('gstin_optional', context),
+                              hintText: getTranslated('gstin_hint', context),
+                              counterText: '',
+                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall)),
+                            ),
                           ),
 
                          ],

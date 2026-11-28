@@ -749,6 +749,7 @@ class AddProductSeoScreenState extends State<AddProductSeoScreen>  with Automati
                                               _product!.productType = resProvider.productTypeIndex == 0 ? 'physical' : 'digital';
                                               _product!.unit = unit;
                                               _product!.code = productCode;
+                                              _product!.hsnCode = resProvider.hsnCode.text.trim();
                                               _product!.shippingCost = PriceConverter.systemCurrencyToDefaultCurrency(double.parse(widget.shippingCost!), context);
                                               _product!.multiplyWithQuantity = multi;
                                               _product!.brandId = Provider.of<SplashController>(Get.context!, listen: false).configModel!.brandSetting == "1" && resProvider.productTypeIndex != 1 ? int.parse(brandId!) : null;
