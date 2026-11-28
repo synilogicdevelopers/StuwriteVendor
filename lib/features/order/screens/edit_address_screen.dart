@@ -50,7 +50,7 @@ class EditAddressScreenState extends State<EditAddressScreen> {
   bool _updateAddress = true;
   CameraPosition? _cameraPosition;
   GoogleMapController? _controller;
-  String? _countryDialCode = "+880";
+  String? _countryDialCode = "+91";
   String? _phoneNumberOnly;
 
   @override
@@ -202,7 +202,7 @@ class EditAddressScreenState extends State<EditAddressScreen> {
                            _countryDialCode = countryCode.dialCode;
                           },
                           initialSelection: _countryDialCode,
-                          favorite: const ['+880'],
+                          favorite: const ['+91'],
                           showDropDownButton: true,
                           padding: EdgeInsets.zero,
                           showFlagMain: true,

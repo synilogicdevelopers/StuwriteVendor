@@ -33,7 +33,7 @@ class InfoFieldVIewWidget extends StatefulWidget {
 }
 
 class _InfoFieldVIewWidgetState extends State<InfoFieldVIewWidget> {
-  String? _countryDialCode = "+880";
+  String? _countryDialCode = "+91";
   String currency = '',  country = '', selectedTimeZone = '';
 
   @override

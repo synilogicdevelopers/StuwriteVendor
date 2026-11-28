@@ -1,3 +1,4 @@
+import 'package:stuwrite_vendor/helper/chat_text_helper.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -88,7 +89,7 @@ class ChatCardWidget extends StatelessWidget {
                 Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.center,children: [
 
                   Flexible(
-                    child: Text( (chat!.message == null && chat!.attachment != null) ? getTranslated('sent_attachment', context)! : chat!.message??'',
+                    child: Text( (chat!.message == null && chat!.attachment != null) ? getTranslated('sent_attachment', context)! : chatPlainText(chat!.message),
                       maxLines: 2,overflow: TextOverflow.ellipsis,
                       style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeDefault,
                           color: (chat?.seenBySeller ?? false) ? Theme.of(context).hintColor : Theme.of(context).textTheme.bodyLarge?.color,
