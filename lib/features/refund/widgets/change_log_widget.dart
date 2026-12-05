@@ -45,6 +45,15 @@ class ChangeLogWidget extends StatelessWidget {
                       rightValue: DateConverter.localDateToIsoStringDate(DateTime.parse(refundReq.refundDetailsModel!.refundRequest![0].createdAt!)),
                     ),
                   ),
+                if(refundReq.refundDetailsModel != null && refundReq.refundDetailsModel!.refundRequest != null && refundReq.refundDetailsModel!.refundRequest!.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
+                    child: ItemWidget(
+                      lestValue: 'refund_type',
+                      rightValue: getTranslated('refund_type_${refundReq.refundDetailsModel!.refundRequest![0].refundType}', context)
+                          ?? refundReq.refundDetailsModel!.refundRequest![0].refundType,
+                    ),
+                  ),
                 ItemWidget(lestValue: 'paid_by', rightValue: payment.capitalize(), isPayment: true,),
                 const SizedBox(height: Dimensions.paddingSizeButton),
 

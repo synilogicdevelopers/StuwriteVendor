@@ -5,6 +5,10 @@ class EditProductModel {
   int? id;
   String? name;
   String? details;
+  List<Map<String, String>>? specification;
+  String? manufacturerName;
+  String? publisherName;
+  String? sellerExtraDetails;
   List<Translations>? translations;
   List<String>? digitalProductFileTypes;
   Map<String, dynamic>? digitalProductExtensions;
@@ -26,6 +30,15 @@ class EditProductModel {
     id = json['id'];
     name = json['name'];
     details = json['details'];
+    if (json['specification'] is List) {
+      specification = (json['specification'] as List)
+          .whereType<Map>()
+          .map((e) => <String, String>{'key': '${e['key'] ?? ''}', 'value': '${e['value'] ?? ''}'})
+          .toList();
+    }
+    manufacturerName = json['manufacturer_name'];
+    publisherName = json['publisher_name'];
+    sellerExtraDetails = json['seller_extra_details'];
     if (json['translations'] != null) {
       translations = [];
       json['translations'].forEach((v) {

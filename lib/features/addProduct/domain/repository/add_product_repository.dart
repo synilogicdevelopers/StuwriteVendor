@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:stuwrite_vendor/data/datasource/remote/dio/dio_client.dart';
 import 'package:stuwrite_vendor/data/datasource/remote/exception/api_error_handler.dart';
+import 'package:stuwrite_vendor/features/addProduct/controllers/add_product_controller.dart';
 import 'package:stuwrite_vendor/features/addProduct/domain/models/add_product_model.dart';
 import 'package:stuwrite_vendor/data/model/response/base/api_response.dart';
 import 'package:stuwrite_vendor/features/addProduct/domain/models/image_model.dart';
@@ -211,6 +212,10 @@ class AddProductRepository implements AddProductRepositoryInterface{
     fields.addAll({
       'name': jsonEncode(addProduct.titleList),
       'description': jsonEncode(addProduct.descriptionList),
+      'specification': Provider.of<AddProductController>(Get.context!, listen: false).specificationJson,
+      'manufacturer_name': Provider.of<AddProductController>(Get.context!, listen: false).manufacturerNameController.text.trim(),
+      'publisher_name': Provider.of<AddProductController>(Get.context!, listen: false).publisherNameController.text.trim(),
+      'seller_extra_details': Provider.of<AddProductController>(Get.context!, listen: false).sellerExtraDetailsController.text.trim(),
       'unit_price': product.unitPrice,
       'discount': product.discount,
       'discount_type': product.discountType,

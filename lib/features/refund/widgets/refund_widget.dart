@@ -155,6 +155,14 @@ class RefundWidget extends StatelessWidget {
                                 TextSpan(
                                   children: [
                                     TextSpan(
+                                      text: '${getTranslated('refund_type', context)}: '
+                                          '${getTranslated('refund_type_${refundModel!.refundType}', context) ?? refundModel!.refundType}   ',
+                                      style: robotoMedium.copyWith(
+                                        fontSize: Dimensions.fontSizeSmall,
+                                        color: Theme.of(context).primaryColor,
+                                      ),
+                                    ),
+                                    TextSpan(
                                       text: '${getTranslated('reason', context)}: ',
                                       style: robotoMedium.copyWith(
                                         fontSize: Dimensions.fontSizeSmall,
@@ -170,7 +178,7 @@ class RefundWidget extends StatelessWidget {
                                     ),
                                   ],
                                 ),
-                                maxLines: 1,                     // ← Only one line
+                                maxLines: 2,                     // two lines so the type + reason both fit
                                 overflow: TextOverflow.ellipsis, // ← Add overflow dots
                               ),
                             ),

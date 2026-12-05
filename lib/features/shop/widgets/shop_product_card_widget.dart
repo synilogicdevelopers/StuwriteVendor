@@ -116,6 +116,18 @@ class _ShopProductWidgetState extends State<ShopProductWidget> {
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
+                        if (widget.productModel?.currentStock == 0 && widget.productModel?.productType == 'physical') ...[
+                          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).colorScheme.error,
+                              borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
+                            ),
+                            child: Text(getTranslated('out_of_stock', context) ?? 'Out of Stock',
+                              style: robotoRegular.copyWith(color: Colors.white, fontSize: Dimensions.fontSizeSmall)),
+                          ),
+                        ],
                         const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
                         Row(

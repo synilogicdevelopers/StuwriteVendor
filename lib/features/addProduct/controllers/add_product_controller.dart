@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -79,6 +80,55 @@ class AddProductController extends ChangeNotifier {
   final TextEditingController _productCode = TextEditingController();
   TextEditingController get productCode => _productCode;
 
+  // Specification (key/value rows) and seller / manufacturer / publisher details
+  final List<List<TextEditingController>> _specRows = [];
+  List<List<TextEditingController>> get specRows => _specRows;
+  final TextEditingController manufacturerNameController = TextEditingController();
+  final TextEditingController publisherNameController = TextEditingController();
+  final TextEditingController sellerExtraDetailsController = TextEditingController();
+
+  void resetSpecAndSellerDetails(EditProductModel? edt) {
+    _specRows.clear();
+    if (edt?.specification != null) {
+      for (final r in edt!.specification!) {
+        _specRows.add([TextEditingController(text: r['key']), TextEditingController(text: r['value'])]);
+      }
+    }
+    if (_specRows.isEmpty) {
+      _specRows.add([TextEditingController(), TextEditingController()]);
+    }
+    manufacturerNameController.text = edt?.manufacturerName ?? '';
+    publisherNameController.text = edt?.publisherName ?? '';
+    sellerExtraDetailsController.text = edt?.sellerExtraDetails ?? '';
+  }
+
+  void addSpecRow() {
+    if (_specRows.length >= 30) return;
+    _specRows.add([TextEditingController(), TextEditingController()]);
+    notifyListeners();
+  }
+
+  void removeSpecRow(int index) {
+    if (_specRows.length <= 1) {
+      _specRows[0][0].clear();
+      _specRows[0][1].clear();
+    } else {
+      _specRows.removeAt(index);
+    }
+    notifyListeners();
+  }
+
+  /// JSON string of [{key, value}] for the API; rows missing a key or value are dropped.
+  String get specificationJson {
+    final rows = <Map<String, String>>[];
+    for (final r in _specRows) {
+      final k = r[0].text.trim();
+      final v = r[1].text.trim();
+      if (k.isNotEmpty && v.isNotEmpty) rows.add({'key': k, 'value': v});
+    }
+    return jsonEncode(rows);
+  }
+
   final TextEditingController _hsnCode = TextEditingController();
   TextEditingController get hsnCode => _hsnCode;
   List<FocusNode>? _titleNode;
@@ -136,6 +186,7 @@ class AddProductController extends ChangeNotifier {
   void getTitleAndDescriptionList(List<Language> languageList, EditProductModel? edtProduct){
     _titleControllerList = [];
     _descriptionControllerList = [];
+    resetSpecAndSellerDetails(edtProduct);
     for(int i= 0; i<languageList.length; i++){
       if(edtProduct != null){
         if(i==0){

@@ -155,6 +155,34 @@ class RefundDataWidget extends StatelessWidget {
                 ),
                 const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
+                // What the customer asked for: Refund / Replacement / Exchange
+                Container(
+                  color: Theme.of(context).cardColor,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                          getTranslated('refund_type', context) ?? '',
+                          style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color)
+                      ),
+
+                      Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
+                          color: Theme.of(context).primaryColor.withValues(alpha: 0.10),
+                        ),
+                        padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+                        child: Text(
+                            getTranslated('refund_type_${refund.refundDetailsModel!.refundRequest!.first.refundType}', context)
+                                ?? refund.refundDetailsModel!.refundRequest!.first.refundType,
+                            style: robotoMedium.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeSmall)
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
                 Container(
                   color: Theme.of(context).cardColor,
                   child: Row(

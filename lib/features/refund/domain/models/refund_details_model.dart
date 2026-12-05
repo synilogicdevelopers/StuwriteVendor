@@ -78,6 +78,7 @@ class RefundRequest {
   int? productId;
   int? orderId;
   String? refundReason;
+  String refundType = 'refund';
   List<String>? images;
   String? createdAt;
   String? updatedAt;
@@ -114,6 +115,7 @@ class RefundRequest {
     productId = json['product_id'];
     orderId = json['order_id'];
     refundReason = json['refund_reason'];
+    refundType = (json['refund_type'] ?? 'refund').toString();
     if(json['images']!=null){
       images = json['images'].cast<String>();
     }
@@ -142,6 +144,7 @@ class RefundRequest {
     data['product_id'] = productId;
     data['order_id'] = orderId;
     data['refund_reason'] = refundReason;
+    data['refund_type'] = refundType;
     data['images'] = images;
     data['created_at'] = createdAt;
     data['updated_at'] = updatedAt;

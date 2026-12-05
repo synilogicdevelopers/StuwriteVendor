@@ -10,6 +10,7 @@ class RefundModel {
   int? productId;
   int? orderId;
   String? refundReason;
+  String refundType = 'refund';
   List<String>? images;
   List<ImageFullUrl>? imagesFullUrl;
   String? createdAt;
@@ -56,6 +57,7 @@ class RefundModel {
     productId = json['product_id'];
     orderId = json['order_id'];
     refundReason = json['refund_reason'];
+    refundType = (json['refund_type'] ?? 'refund').toString();
     if(json['images']!=null && json['images'] is List){
       images = json['images'].cast<String>();
     }
@@ -88,6 +90,7 @@ class RefundModel {
     data['product_id'] = productId;
     data['order_id'] = orderId;
     data['refund_reason'] = refundReason;
+    data['refund_type'] = refundType;
     data['images'] = images;
     data['created_at'] = createdAt;
     data['updated_at'] = updatedAt;

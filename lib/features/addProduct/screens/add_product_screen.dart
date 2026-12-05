@@ -38,6 +38,7 @@ import 'package:stuwrite_vendor/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:stuwrite_vendor/features/addProduct/widgets/digital_product_widget.dart';
 import 'package:stuwrite_vendor/features/addProduct/widgets/select_category_widget.dart';
 import 'package:stuwrite_vendor/features/addProduct/widgets/title_and_description_widget.dart';
+import 'package:stuwrite_vendor/features/addProduct/widgets/specification_and_seller_details_widget.dart';
 
 class AddProductScreen extends StatefulWidget {
   final Product? product;
@@ -300,7 +301,8 @@ class AddProductScreenState extends State<AddProductScreen> with TickerProviderS
                                             ),
                                           ),
 
-                                          SizedBox(height: 235,
+                                          // Taller than before: the description now has a formatting toolbar and a bigger box.
+                                          SizedBox(height: 400,
                                             child: AnimatedBuilder(
                                               animation: _tabController!,
                                               builder: (BuildContext context, Widget? child) {
@@ -311,6 +313,8 @@ class AddProductScreenState extends State<AddProductScreen> with TickerProviderS
                                         ],
                                       ),
                                     ),
+                                    SizedBox(height: Dimensions.paddingSizeLarge),
+                                    const SpecificationAndSellerDetailsWidget(),
                                     SizedBox(height: Dimensions.paddingSizeLarge),
 
 
